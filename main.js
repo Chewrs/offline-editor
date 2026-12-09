@@ -11,6 +11,10 @@ import CSSWorker from
 
 import JSWorker from
     "monaco-editor/language/typescript/ts.worker.js?worker&inline";
+import {
+    getJavaScriptWorker
+} from "monaco-editor/languages/features/typescript/register";
+
 self.MonacoEnvironment = {
     getWorker(_, label) {
         if (label === "html") {
@@ -38,11 +42,45 @@ const editor = monaco.editor.create(
         theme: "vs-dark",
         automaticLayout: true,
         fontSize: 16,
-        minimap: { enabled: false },
-        quickSuggestions: true
+        tabSize: 4,
+
+        minimap: {
+            enabled: false
+        },
+
+        quickSuggestions: {
+            other: true,
+            comments: false,
+            strings: true
+        },
+
+        quickSuggestionsDelay: 50,
+        suggestOnTriggerCharacters: true,
+        acceptSuggestionOnEnter: "on",
+        tabCompletion: "on",
+        wordBasedSuggestions: "matchingDocuments",
+
+        parameterHints: {
+            enabled: true
+        },
+
+        autoClosingBrackets: "always",
+        autoClosingQuotes: "always",
+        autoSurround: "languageDefined",
+        autoIndent: "full",
+
+        formatOnType: true,
+        formatOnPaste: true,
+
+        bracketPairColorization: {
+            enabled: true
+        },
+
+        folding: true,
+        mouseWheelZoom: true,
+        linkedEditing: true
     }
 );
-
 const language = document.getElementById("language");
 
 language.addEventListener("change", function () {
@@ -105,3 +143,69 @@ document.getElementById("save").onclick = function () {
         URL.revokeObjectURL(url);
     }, 1000);
 };
+
+const virtualJS = monaco.editor.createModel(
+    "",
+    "javascript",
+    monaco.Uri.parse("inmemory://model/embedded.js")
+);
+
+monaco.languages.registerCompletionItemProvider("html", {
+    triggerCharacters: [".", "(", '"', "'", " "],
+
+    async provideCompletionItems(model, position) {
+        const html = model.getValue();
+        const offset = model.getOffsetAt(position);
+
+        const scripts = html.matchAll(
+            /<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi
+        );
+
+        for (const script of scripts) {
+            const start = script.index
+                + script[0].indexOf(">") + 1;
+
+            const end = start + script[1].length;
+
+            if (offset < start || offset > end) {
+                continue;
+            }
+
+            virtualJS.setValue(script[1]);
+
+            const getWorker = await getJavaScriptWorker();
+            const worker = await getWorker(virtualJS.uri);
+
+            const result =
+                await worker.getCompletionsAtPosition(
+                    virtualJS.uri.toString(),
+                    offset - start
+                );
+
+            if (!result) {
+                return { suggestions: [] };
+            }
+
+            const word = model.getWordUntilPosition(position);
+
+            const range = new monaco.Range(
+                position.lineNumber,
+                word.startColumn,
+                position.lineNumber,
+                word.endColumn
+            );
+
+            return {
+                suggestions: result.entries.map(entry => ({
+                    label: entry.name,
+                    insertText: entry.name,
+                    kind: monaco.languages.CompletionItemKind.Property,
+                    sortText: entry.sortText,
+                    range: range
+                }))
+            };
+        }
+
+        return { suggestions: [] };
+    }
+});

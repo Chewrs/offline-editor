@@ -1,15 +1,15 @@
 {
   "name": "offline-editor",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A portable offline code editor for HTML, CSS and JavaScript.",
+  "author": "Worasorn Junpuan",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "monaco-editor": "^0.58.0",
     "vscode-css-languageservice": "^6.3.10",

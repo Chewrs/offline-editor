@@ -40,13 +40,16 @@ Open `dist/index.html` directly in Chrome or Edge. No installation, server, or i
 
 ```text
 offline-editor/
+├── .gitignore
+├── LICENSE
+├── README.md
 ├── index.html       # Editor interface
-├── main.js          # Monaco, completion providers and file handling
+├── main.js          # Application logic
 ├── vite.config.mjs  # Build configuration
 ├── package.json
 ├── package-lock.json
-├── node_modules/    # Development dependencies
-└── dist/            # Portable production build
+├── node_modules/    # Installed dependencies
+└── dist/            # Production build
 ```
 
 ## Implementation notes
@@ -76,7 +79,7 @@ The `.mjs` extension avoids CommonJS configuration warnings. The relative base p
 ## Build and deploy
 
 ```sh
-npx vite build
+npm run build
 open -a "Google Chrome" dist/index.html
 ```
 

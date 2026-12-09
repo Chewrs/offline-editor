@@ -1,15 +1,14 @@
 # Offline Web Editor
 
-A portable browser-based code editor for HTML, CSS and JavaScript. Built with Monaco Editor for use on Windows computers without internet access, administrator privileges or software installation.
+A small, offline code editor for HTML, CSS and JavaScript, built with Monaco Editor. My brother needed a decent editor for school, where the computers have no internet access and don't allow software installation or programs to run from USB drives. 
 
+This is also my first JavaScript project! Most of the code was written with ChatGPT while I tried to understand how it all works.
 ## Features
 
-- Syntax highlighting and context-aware autocompletion.
-- JavaScript type inference and DOM API suggestions.
-- JavaScript completion inside HTML `<script>` tags.
-- CSS property and value completion inside HTML `<style>` tags.
-- Open, edit and overwrite local files using the File System Access API.
-- Save As, automatic bracket closing, formatting and keyboard shortcuts.
+- Syntax highlighting and smart autocompletion for HTML, CSS and JavaScript.
+- Open, edit and save local files directly.
+- keyboard shortcuts.
+- Fully offline, no installation required.
 
 ## Development setup
 

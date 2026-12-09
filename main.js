@@ -94,19 +94,27 @@ language.addEventListener("change", function () {
         language.value
     );
 });
+let fileHandle = null;
 
-document.getElementById("open").onclick = function () {
-    const input = document.createElement("input");
+async function openFile() {
+    try {
+        const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [
+                {
+                    description: "Web development files",
+                    accept: {
+                        "text/plain": [".html", ".css", ".js"]
+                    }
+                }
+            ]
+        });
 
-    input.type = "file";
-    input.accept = ".html,.css,.js";
+        const file = await handle.getFile();
+        const content = await file.text();
 
-    input.onchange = async function () {
-        const file = input.files[0];
-
-        if (!file) return;
-
-        editor.setValue(await file.text());
+        fileHandle = handle;
+        editor.setValue(content);
 
         if (file.name.endsWith(".html")) {
             language.value = "html";
@@ -120,35 +128,52 @@ document.getElementById("open").onclick = function () {
             editor.getModel(),
             language.value
         );
-    };
 
-    input.click();
-};
+        document.title = file.name + " - Offline Editor";
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            alert(error.message);
+        }
+    }
+}
+
+async function saveFile(saveAs = false) {
+    try {
+        if (fileHandle === null || saveAs) {
+            const extensions = {
+                html: "html",
+                css: "css",
+                javascript: "js"
+            };
+
+            fileHandle = await window.showSaveFilePicker({
+                suggestedName:
+                    "code." + extensions[language.value]
+            });
+        }
+
+        const writable = await fileHandle.createWritable();
+
+        await writable.write(editor.getValue());
+        await writable.close();
+
+        document.title = fileHandle.name + " - Offline Editor";
+
+        console.log("File saved successfully");
+
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            alert(error.message);
+        }
+    }
+}
+
+document.getElementById("open").onclick = openFile;
 
 document.getElementById("save").onclick = function () {
-    const extensions = {
-        html: "html",
-        css: "css",
-        javascript: "js"
-    };
-
-    const blob = new Blob(
-        [editor.getValue()],
-        { type: "text/plain" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "code." + extensions[language.value];
-    link.click();
-
-    setTimeout(function () {
-        URL.revokeObjectURL(url);
-    }, 1000);
+    saveFile();
 };
-
 const virtualJS = monaco.editor.createModel(
     "",
     "javascript",
@@ -317,3 +342,19 @@ monaco.languages.registerCompletionItemProvider("html", {
         return { suggestions: [] };
     }
 });
+document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey)
+        && event.key.toLowerCase() === "s") {
+
+        event.preventDefault();
+
+        if (event.shiftKey) {
+            saveFile(true);
+        } else {
+            saveFile();
+        }
+    }
+});
+document.getElementById("save-as").onclick = function () {
+    saveFile(true);
+};

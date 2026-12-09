@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Offline Editor</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1e1e1e;
+        }
+
+        #editor {
+            height: 94vh;
+        }
+
+        select, button {
+            margin: 5px;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <select id="language">
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="javascript">JavaScript</option>
+    </select>
+
+    <button id="open">Open file</button>
+    <button id="save">Save file</button>
+
+    <div id="editor"></div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>

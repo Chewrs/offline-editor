@@ -14,6 +14,11 @@ import JSWorker from
 import {
     getJavaScriptWorker
 } from "monaco-editor/languages/features/typescript/register";
+import { getCSSLanguageService } from
+    "vscode-css-languageservice";
+
+import { TextDocument } from
+    "vscode-languageserver-textdocument";
 
 self.MonacoEnvironment = {
     getWorker(_, label) {
@@ -203,6 +208,109 @@ monaco.languages.registerCompletionItemProvider("html", {
                     sortText: entry.sortText,
                     range: range
                 }))
+            };
+        }
+
+        return { suggestions: [] };
+    }
+});
+const cssService = getCSSLanguageService();
+
+monaco.languages.registerCompletionItemProvider("html", {
+    triggerCharacters: [".", "#", ":", "-", " ", ";"],
+
+    provideCompletionItems(model, position) {
+        const html = model.getValue();
+        const offset = model.getOffsetAt(position);
+
+        const styles = html.matchAll(
+            /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi
+        );
+
+        for (const style of styles) {
+            const start = style.index
+                + style[0].indexOf(">") + 1;
+
+            const end = start + style[1].length;
+
+            if (offset < start || offset > end) {
+                continue;
+            }
+
+            const css = style[1];
+
+            const document = TextDocument.create(
+                "file:///embedded.css",
+                "css",
+                model.getVersionId(),
+                css
+            );
+
+            const stylesheet =
+                cssService.parseStylesheet(document);
+
+            const cssPosition =
+                document.positionAt(offset - start);
+
+            const result = cssService.doComplete(
+                document,
+                cssPosition,
+                stylesheet
+            );
+
+            const suggestions = result.items.map(item => {
+                const edit = item.textEdit;
+                const word = model.getWordUntilPosition(position);
+
+                let range = new monaco.Range(
+                    position.lineNumber,
+                    word.startColumn,
+                    position.lineNumber,
+                    word.endColumn
+                );
+
+                if (edit && edit.range) {
+                    const from = model.getPositionAt(
+                        start + document.offsetAt(edit.range.start)
+                    );
+
+                    const to = model.getPositionAt(
+                        start + document.offsetAt(edit.range.end)
+                    );
+
+                    range = new monaco.Range(
+                        from.lineNumber,
+                        from.column,
+                        to.lineNumber,
+                        to.column
+                    );
+                }
+
+                return {
+                    label: item.label,
+                    insertText: edit?.newText
+                        ?? item.insertText
+                        ?? item.label,
+
+                    kind: monaco.languages.CompletionItemKind.Property,
+
+                    documentation: typeof item.documentation === "string"
+                        ? item.documentation
+                        : item.documentation?.value,
+
+                    detail: item.detail,
+                    sortText: item.sortText,
+                    range: range,
+
+                    insertTextRules: item.insertTextFormat === 2
+                        ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet
+                        : undefined
+                };
+            });
+
+            return {
+                suggestions: suggestions,
+                incomplete: result.isIncomplete
             };
         }
 

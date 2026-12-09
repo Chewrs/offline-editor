@@ -7,7 +7,7 @@ This is also my first JavaScript project! Most of the code was written with Chat
 
 - Syntax highlighting and smart autocompletion for HTML, CSS and JavaScript.
 - Open, edit and save local files directly.
-- keyboard shortcuts.
+- Keyboard shortcuts.
 - Fully offline, no installation required.
 
 ## Development setup
@@ -17,21 +17,21 @@ Node.js and npm are required only for development.
 Clone the repository and install dependencies:
 
 ```sh
-git clone https://github.com/Chewrs/offline-editor.git
-cd offline-editor
-npm ci
+    git clone https://github.com/Chewrs/offline-editor.git
+    cd offline-editor
+    npm ci
 ```
 
 Start the development server:
 
 ```sh
-npx vite
+    npm run dev
 ```
 
 Build for distribution:
 
 ```sh
-npx vite build
+    npm run build
 ```
 
 Open `dist/index.html` directly in Chrome or Edge. No installation, server, or internet connection is required at runtime.

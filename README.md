@@ -10,31 +10,36 @@ This is also my first JavaScript project! Most of the code was written with Chat
 - Keyboard shortcuts.
 - Fully offline, no installation required.
 
-## Development setup
+## Getting started
 
-Node.js and npm are required only for development.
+### Use the editor
 
-Clone the repository and install dependencies:
+Download the ZIP file from [Releases](https://github.com/Chewrs/offline-editor/releases), extract it and open `index.html` in Chrome or Edge.
+
+No installation, server or internet connection is required.
+
+### Build from source
+
+Git, Node.js and npm are required.
 
 ```sh
 git clone https://github.com/Chewrs/offline-editor.git
 cd offline-editor
 npm ci
+npm run build
 ```
 
-Start the development server:
+Open `dist/index.html` in Chrome or Edge.
+
+### Development
+
+After cloning the repository and installing dependencies, start the development server:
 
 ```sh
 npm run dev
 ```
 
-Build for distribution:
-
-```sh
-npm run build
-```
-
-Open `dist/index.html` directly in Chrome or Edge. No installation, server, or internet connection is required at runtime.
+Open the local URL displayed in the terminal. Changes to the source code are automatically reflected in the browser.
 
 ## Project structure
 

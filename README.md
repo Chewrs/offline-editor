@@ -17,21 +17,21 @@ Node.js and npm are required only for development.
 Clone the repository and install dependencies:
 
 ```sh
-    git clone https://github.com/Chewrs/offline-editor.git
-    cd offline-editor
-    npm ci
+git clone https://github.com/Chewrs/offline-editor.git
+cd offline-editor
+npm ci
 ```
 
 Start the development server:
 
 ```sh
-    npm run dev
+npm run dev
 ```
 
 Build for distribution:
 
 ```sh
-    npm run build
+npm run build
 ```
 
 Open `dist/index.html` directly in Chrome or Edge. No installation, server, or internet connection is required at runtime.
